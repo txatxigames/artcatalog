@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="ArtCatalog">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS PWA Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ArtCatalog">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<!-- Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+
+<title>ArtCatalog - Clasificador de Obras de Arte</title>
+
+<!-- iOS Splash Screens (generic) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<style>
+  :root {
+    --primary: #6c5ce7;
+    --primary-dark: #5a4bd1;
+    --primary-light: #a29bfe;
+    --bg: #0f0f1a;
+    --bg-card: #1a1a2e;
+    --bg-input: #16213e;
+    --bg-modal: #1a1a2e;
+    --text: #eee;
+    --text-secondary: #a0a0b8;
+    --accent-painting: #fd79a8;
+    --accent-sculpture: #00cec9;
+    --accent-other: #fdcb6e;
+    --danger: #e74c3c;
+    --success: #00b894;
+    --shadow: 0 4px 20px rgba(0,0,0,0.3);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: calc(80px + var(--safe-bottom));
+    padding-top: var(--safe-top);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== INSTALL BANNER ===== */
+  .install-banner {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+    background: linear-gradient(135deg, var(--bg-card), #1e1e3a);
+    border-top: 1px solid rgba(108,92,231,0.3);
+    padding: 16px 20px calc(16px + var(--safe-bottom));
+    display: none; align-items: center; gap: 14px;
+    animation: slideUpBanner 0.4s ease;
+    backdrop-filter: blur(10px);
+  }
+  .install-banner.show { display: flex; }
+  @keyframes slideUpBanner { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .install-banner-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 22px; color: white;
+  }
+  .install-banner-text { flex: 1; }
+  .install-banner-text h4 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .install-banner-text p { font-size: 12px; color: var(--text-secondary); }
+  .install-banner-btn {
+    padding: 10px 20px; border-radius: 10px;
+    background: var(--primary); border: none;
+    color: white; font-size: 14px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .install-banner-close {
+    position: absolute; top: 8px; right: 12px;
+    background: none; border: none; color: var(--text-secondary);
+    font-size: 18px; cursor: pointer; padding: 4px;
+  }
+
+  /* ===== iOS INSTALL INSTRUCTIONS ===== */
+  .ios-install-overlay {
+    position: fixed; inset: 0; z-index: 600;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 20px; padding-bottom: calc(20px + var(--safe-bottom));
+  }
+  .ios-install-overlay.active { display: flex; }
+  .ios-install-box {
+    background: var(--bg-card); border-radius: 20px; padding: 24px;
+    max-width: 360px; width: 100%; text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: slideUp 0.3s ease;
+  }
+  .ios-install-box h3 { font-size: 18px; margin-bottom: 16px; }
+  .ios-install-steps { text-align: left; margin-bottom: 20px; }
+  .ios-install-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; font-size: 14px; color: var(--text-secondary);
+  }
+  .ios-install-step .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .ios-install-step .step-icon { font-size: 20px; }
+  .ios-install-close {
+    width: 100%; padding: 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.08); border: none;
+    color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, var(--bg-card), #16213e);
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid rgba(108,92,231,0.2);
+    backdrop-filter: blur(10px);
+  }
+  .standalone .header { padding-top: calc(16px + var(--safe-top)); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .header h1 {
+    font-size: 22px; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent-painting));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-stats { font-size: 12px; color: var(--text-secondary); }
+
+  /* ===== SEARCH ===== */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-input); border-radius: 12px; padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .search-bar svg { width: 18px; height: 18px; color: var(--text-secondary); flex-shrink: 0; }
+  .search-bar input {
+    flex: 1; background: none; border: none; color: var(--text);
+    font-size: 15px; outline: none;
+  }
+  .search-bar input::placeholder { color: var(--text-secondary); }
+  .search-clear {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); border: none;
+    color: var(--text-secondary); font-size: 13px; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+  }
+  .search-clear.show { display: flex; }
+
+  /* ===== FILTER TABS ===== */
+  .filter-tabs {
+    display: flex; gap: 8px; padding: 12px 20px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    border: 1.5px solid rgba(255,255,255,0.1); background: transparent;
+    color: var(--text-secondary); white-space: nowrap; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-tab.active { border-color: var(--primary); background: rgba(108,92,231,0.15); color: var(--primary-light); }
+  .filter-tab[data-type="cuadro"].active { border-color: var(--accent-painting); background: rgba(253,121,168,0.12); color: var(--accent-painting); }
+  .filter-tab[data-type="escultura"].active { border-color: var(--accent-sculpture); background: rgba(0,206,201,0.12); color: var(--accent-sculpture); }
+  .filter-tab[data-type="otro"].active { border-color: var(--accent-other); background: rgba(253,203,110,0.12); color: var(--accent-other); }
+
+  /* ===== GRID ===== */
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px; padding: 8px 16px 20px;
+  }
+  .card {
+    background: var(--bg-card); border-radius: var(--radius);
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.2s; border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: var(--shadow);
+  }
+  .card:active { transform: scale(0.97); }
+  .card-img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg-input); display: block; }
+  .card-img-placeholder {
+    width: 100%; aspect-ratio: 1; background: var(--bg-input);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-img-placeholder svg { width: 40px; height: 40px; color: var(--text-secondary); opacity: 0.4; }
+  .card-body { padding: 10px 12px 12px; }
+  .card-type {
+    display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+  }
+  .card-type.cuadro { background: rgba(253,121,168,0.15); color: var(--accent-painting); }
+  .card-type.escultura { background: rgba(0,206,201,0.15); color: var(--accent-sculpture); }
+  .card-type.otro { background: rgba(253,203,110,0.15); color: var(--accent-other); }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-author { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-value { font-size: 12px; color: var(--success); font-weight: 600; margin-top: 4px; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 60px 40px; text-align: center;
+  }
+  .empty-state svg { width: 80px; height: 80px; color: var(--primary); opacity: 0.3; margin-bottom: 20px; }
+  .empty-state h3 { font-size: 18px; color: var(--text-secondary); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; color: var(--text-secondary); opacity: 0.7; }
+
+  /* ===== FAB ===== */
+  .fab {
+    position: fixed; bottom: calc(24px + var(--safe-bottom)); right: 20px; z-index: 90;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none; color: white; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 24px rgba(108,92,231,0.5);
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .fab:active { transform: scale(0.9); }
+  .fab.shifted { bottom: calc(90px + var(--safe-bottom)); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center;
+    animation: fadeIn 0.2s;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--bg-modal); width: 100%; max-width: 500px;
+    max-height: 92vh; border-radius: 20px 20px 0 0;
+    overflow-y: auto; animation: slideUp 0.3s ease;
+    padding-bottom: calc(20px + var(--safe-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .modal-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: 12px auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 16px; }
+  .modal-header h2 { font-size: 20px; font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: none;
+    color: var(--text-secondary); font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .modal-body { padding: 0 20px 20px; }
+
+  /* ===== FORM ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 14px; background: var(--bg-input);
+    border: 1.5px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm);
+    color: var(--text); font-size: 15px; outline: none;
+    transition: border-color 0.2s; font-family: inherit;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
+  .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a0a0b8' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+  }
+  .form-select option { background: var(--bg-card); }
+  .form-textarea { min-height: 80px; resize: vertical; }
+
+  /* ===== PHOTO UPLOAD ===== */
+  .photo-upload {
+    width: 100%; aspect-ratio: 16/10; background: var(--bg-input);
+    border: 2px dashed rgba(255,255,255,0.1); border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: border-color 0.2s; overflow: hidden;
+    position: relative;
+  }
+  .photo-upload:active { border-color: var(--primary); }
+  .photo-upload svg { width: 36px; height: 36px; color: var(--text-secondary); opacity: 0.5; margin-bottom: 8px; }
+  .photo-upload span { font-size: 13px; color: var(--text-secondary); }
+  .photo-upload img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo-upload .remove-photo {
+    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+    border-radius: 50%; background: rgba(0,0,0,0.6); border: none;
+    color: white; font-size: 16px; cursor: pointer; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== ATTACHMENTS ===== */
+  .attachments-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .attachment-thumb {
+    width: 70px; height: 70px; border-radius: 10px;
+    overflow: hidden; position: relative; background: var(--bg-input);
+  }
+  .attachment-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .attachment-thumb .remove-att {
+    position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: rgba(0,0,0,0.7); border: none;
+    color: white; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .add-attachment {
+    width: 70px; height: 70px; border-radius: 10px; background: var(--bg-input);
+    border: 1.5px dashed rgba(255,255,255,0.1); display: flex;
+    align-items: center; justify-content: center; cursor: pointer;
+    color: var(--text-secondary); font-size: 24px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.2s; margin-top: 8px;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-danger {
+    width: 100%; padding: 12px; border: 1.5px solid var(--danger); border-radius: var(--radius-sm);
+    background: transparent; color: var(--danger); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+  }
+  .btn-danger:active { opacity: 0.7; }
+  .btn-export {
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1.5px solid rgba(255,255,255,0.1); background: transparent;
+    color: var(--text-secondary); cursor: pointer;
+  }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: var(--bg); overflow-y: auto;
+    display: none; animation: fadeIn 0.2s;
+    -webkit-overflow-scrolling: touch;
+  }
+  .detail-overlay.active { display: block; }
+  .detail-hero { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg-input); display: block; }
+  .detail-hero-placeholder {
+    width: 100%; aspect-ratio: 4/3; background: var(--bg-input);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-hero-placeholder svg { width: 60px; height: 60px; color: var(--text-secondary); opacity: 0.3; }
+  .detail-back {
+    position: fixed; top: calc(16px + var(--safe-top)); left: 16px; z-index: 310;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+    border: none; color: white; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-actions-top {
+    position: fixed; top: calc(16px + var(--safe-top)); right: 16px; z-index: 310;
+    display: flex; gap: 8px;
+  }
+  .detail-action-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+    border: none; color: white; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-content { padding: 20px; padding-bottom: calc(40px + var(--safe-bottom)); }
+  .detail-type-badge { display: inline-block; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .detail-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; line-height: 1.2; }
+  .detail-author { font-size: 16px; color: var(--text-secondary); margin-bottom: 16px; }
+  .detail-value { font-size: 20px; color: var(--success); font-weight: 700; margin-bottom: 20px; }
+  .detail-section-title { font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; margin-top: 20px; }
+  .detail-description { font-size: 15px; line-height: 1.6; color: var(--text); opacity: 0.9; }
+  .detail-attachments { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .detail-att-thumb {
+    width: 80px; height: 80px; border-radius: 10px; overflow: hidden;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .detail-att-thumb:active { transform: scale(0.95); }
+  .detail-att-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ===== IMAGE VIEWER ===== */
+  .image-viewer {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.95); display: none;
+    align-items: center; justify-content: center;
+  }
+  .image-viewer.active { display: flex; }
+  .image-viewer img { max-width: 95%; max-height: 90vh; object-fit: contain; border-radius: 4px; user-select: none; }
+  .image-viewer-close {
+    position: fixed; top: calc(16px + var(--safe-top)); right: 16px; z-index: 510;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: none;
+    color: white; font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== CONFIRM DIALOG ===== */
+  .confirm-overlay {
+    position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .confirm-overlay.active { display: flex; }
+  .confirm-box {
+    background: var(--bg-card); border-radius: var(--radius); padding: 24px;
+    max-width: 320px; width: 100%; text-align: center;
+    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .confirm-box h3 { font-size: 18px; margin-bottom: 10px; }
+  .confirm-box p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .confirm-btns button {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; cursor: pointer; border: none;
+  }
+  .confirm-cancel { background: rgba(255,255,255,0.08); color: var(--text); }
+  .confirm-delete { background: var(--danger); color: white; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: calc(100px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    background: var(--bg-card); color: var(--text); padding: 12px 24px;
+    border-radius: 12px; font-size: 14px; font-weight: 500; z-index: 600;
+    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.08);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== SORT BAR ===== */
+  .sort-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 20px 8px;
+  }
+  .sort-bar span { font-size: 13px; color: var(--text-secondary); }
+  .sort-bar-right { display: flex; align-items: center; gap: 10px; }
+  .sort-select {
+    background: none; border: none; color: var(--primary-light);
+    font-size: 13px; font-weight: 600; cursor: pointer; outline: none;
+    font-family: inherit;
+  }
+  .sort-select option { background: var(--bg-card); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (min-width: 480px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 768px) {
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>ArtCatalog</h1>
+      <div class="header-stats" id="statsText">0 obras</div>
+    </div>
+    <button class="btn-export" onclick="exportData()" title="Exportar datos">
+      <svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar
+    </button>
+  </div>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Buscar por nombre, autor...">
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">&times;</button>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-tabs">
+  <div class="filter-tab active" data-type="all" onclick="setFilter('all')">Todas</div>
+  <div class="filter-tab" data-type="cuadro" onclick="setFilter('cuadro')">Cuadros</div>
+  <div class="filter-tab" data-type="escultura" onclick="setFilter('escultura')">Esculturas</div>
+  <div class="filter-tab" data-type="otro" onclick="setFilter('otro')">Otros</div>
+</div>
+
+<!-- SORT -->
+<div class="sort-bar">
+  <span id="resultCount">0 resultados</span>
+  <div class="sort-bar-right">
+    <select class="sort-select" id="sortSelect" onchange="renderList()">
+      <option value="newest">Recientes</option>
+      <option value="name">Nombre A-Z</option>
+      <option value="author">Autor A-Z</option>
+      <option value="value-desc">Mayor valor</option>
+      <option value="value-asc">Menor valor</option>
+    </select>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="artGrid"></div>
+
+<!-- EMPTY STATE -->
+<div class="empty-state" id="emptyState" style="display:none;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+  <h3>Sin obras todavia</h3>
+  <p>Pulsa + para agregar tu primera obra de arte</p>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openModal()">+</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="modalTitle">Nueva Obra</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Fotografia principal</label>
+        <div class="photo-upload" id="mainPhotoUpload" onclick="document.getElementById('mainPhotoInput').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Toca para agregar foto</span>
+        </div>
+        <input type="file" id="mainPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleMainPhoto(event)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nombre de la obra *</label>
+        <input class="form-input" type="text" id="nameInput" placeholder="Ej: La noche estrellada">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Autor</label>
+        <input class="form-input" type="text" id="authorInput" placeholder="Ej: Vincent van Gogh">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tipo de obra</label>
+        <select class="form-select" id="typeSelect">
+          <option value="cuadro">Cuadro / Pintura</option>
+          <option value="escultura">Escultura</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Valor aproximado</label>
+        <input class="form-input" type="text" id="valueInput" placeholder="Ej: 50,000 EUR" inputmode="text">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mas informacion</label>
+        <textarea class="form-textarea" id="descInput" placeholder="Describe la obra, su historia, tecnica, dimensiones, procedencia..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Fotografias adjuntas</label>
+        <div class="attachments-grid" id="attachmentsGrid">
+          <div class="add-attachment" onclick="document.getElementById('attachInput').click()">+</div>
+        </div>
+        <input type="file" id="attachInput" accept="image/*" capture="environment" multiple style="display:none" onchange="handleAttachments(event)">
+      </div>
+
+      <button class="btn-primary" id="saveBtn" onclick="saveArt()">Guardar Obra</button>
+      <button class="btn-danger" id="deleteBtn" style="display:none" onclick="confirmDelete()">Eliminar Obra</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="detail-overlay" id="detailOverlay">
+  <button class="detail-back" onclick="closeDetail()">&#8592;</button>
+  <div class="detail-actions-top">
+    <button class="detail-action-btn" onclick="editCurrentArt()">&#9998;</button>
+  </div>
+  <div id="detailHero"></div>
+  <div class="detail-content" id="detailContent"></div>
+</div>
+
+<!-- IMAGE VIEWER -->
+<div class="image-viewer" id="imageViewer" onclick="closeImageViewer()">
+  <button class="image-viewer-close">&times;</button>
+  <img id="viewerImg" src="">
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>Eliminar obra</h3>
+    <p>Esta accion no se puede deshacer. ¿Estas seguro?</p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-delete" onclick="deleteArt()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- INSTALL BANNER (Android) -->
+<div class="install-banner" id="installBanner">
+  <button class="install-banner-close" onclick="dismissInstall()">&times;</button>
+  <div class="install-banner-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="24" height="24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+  </div>
+  <div class="install-banner-text">
+    <h4>Instalar ArtCatalog</h4>
+    <p>Agrega la app a tu pantalla de inicio</p>
+  </div>
+  <button class="install-banner-btn" onclick="installApp()">Instalar</button>
+</div>
+
+<!-- iOS Install Instructions -->
+<div class="ios-install-overlay" id="iosInstallOverlay">
+  <div class="ios-install-box">
+    <h3>Instalar ArtCatalog</h3>
+    <div class="ios-install-steps">
+      <div class="ios-install-step">
+        <span class="step-num">1</span>
+        <span>Pulsa el boton <strong>Compartir</strong> <span class="step-icon">&#x2191;&#xFE0F;</span> en la barra de Safari</span>
+      </div>
+      <div class="ios-install-step">
+        <span class="step-num">2</span>
+        <span>Desplazate y selecciona <strong>"Agregar a pantalla de inicio"</strong></span>
+      </div>
+      <div class="ios-install-step">
+        <span class="step-num">3</span>
+        <span>Pulsa <strong>"Agregar"</strong> en la esquina superior derecha</span>
+      </div>
+    </div>
+    <button class="ios-install-close" onclick="closeIosInstall()">Entendido</button>
+  </div>
+</div>
+
+<script>
+  // ===== Detect standalone mode =====
+  if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    document.body.classList.add('standalone');
+  }
+
+  // ===== IndexedDB =====
+  const DB_NAME = 'ArtCatalogDB';
+  const DB_VERSION = 2;
+  const STORE_NAME = 'artworks';
+  let db = null;
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_NAME)) {
+          const store = d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          store.createIndex('type', 'type', { unique: false });
+          store.createIndex('created', 'created', { unique: false });
+        }
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function dbGetAll() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbGet(id) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbPut(item) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).put(item);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbDelete(id) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // ===== State =====
+  let allArtworks = [];
+  let currentFilter = 'all';
+  let editingId = null;
+  let currentDetailId = null;
+  let tempMainPhoto = null;
+  let tempAttachments = [];
+
+  // ===== Helpers =====
+  function readFileAsDataURL(file) {
+    return new Promise((resolve) => {
+      // Compress images for better storage
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX = 1200;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX) {
+            if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+            else { w = Math.round(w * MAX / h); h = MAX; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(e.target.result);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  // ===== Render =====
+  async function loadData() {
+    allArtworks = await dbGetAll();
+    renderList();
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    let items = allArtworks;
+    if (currentFilter !== 'all') items = items.filter(a => a.type === currentFilter);
+    if (q) items = items.filter(a =>
+      (a.name || '').toLowerCase().includes(q) ||
+      (a.author || '').toLowerCase().includes(q) ||
+      (a.description || '').toLowerCase().includes(q)
+    );
+    const sort = document.getElementById('sortSelect').value;
+    items.sort((a, b) => {
+      if (sort === 'newest') return (b.created || 0) - (a.created || 0);
+      if (sort === 'name') return (a.name || '').localeCompare(b.name || '');
+      if (sort === 'author') return (a.author || '').localeCompare(b.author || '');
+      if (sort === 'value-desc') return parseFloat(b.numValue || 0) - parseFloat(a.numValue || 0);
+      if (sort === 'value-asc') return parseFloat(a.numValue || 0) - parseFloat(b.numValue || 0);
+      return 0;
+    });
+    return items;
+  }
+
+  function renderList() {
+    const items = getFiltered();
+    const grid = document.getElementById('artGrid');
+    const empty = document.getElementById('emptyState');
+    const statsText = document.getElementById('statsText');
+    const resultCount = document.getElementById('resultCount');
+
+    const counts = { total: allArtworks.length, cuadro: 0, escultura: 0, otro: 0 };
+    allArtworks.forEach(a => { if (counts[a.type] !== undefined) counts[a.type]++; });
+    statsText.textContent = `${counts.total} obras · ${counts.cuadro} cuadros · ${counts.escultura} esculturas · ${counts.otro} otros`;
+    resultCount.textContent = `${items.length} resultado${items.length !== 1 ? 's' : ''}`;
+
+    if (items.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'flex';
+      if (allArtworks.length > 0) {
+        empty.querySelector('h3').textContent = 'Sin resultados';
+        empty.querySelector('p').textContent = 'Prueba con otra busqueda o filtro';
+      } else {
+        empty.querySelector('h3').textContent = 'Sin obras todavia';
+        empty.querySelector('p').textContent = 'Pulsa + para agregar tu primera obra de arte';
+      }
+      return;
+    }
+    empty.style.display = 'none';
+
+    const typeLabels = { cuadro: 'Cuadro', escultura: 'Escultura', otro: 'Otro' };
+    grid.innerHTML = items.map(a => `
+      <div class="card" onclick="openDetail('${a.id}')">
+        ${a.mainPhoto
+          ? `<img class="card-img" src="${a.mainPhoto}" alt="${esc(a.name)}" loading="lazy">`
+          : `<div class="card-img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
+        }
+        <div class="card-body">
+          <span class="card-type ${a.type}">${typeLabels[a.type] || a.type}</span>
+          <div class="card-title">${esc(a.name || 'Sin nombre')}</div>
+          <div class="card-author">${esc(a.author || 'Autor desconocido')}</div>
+          ${a.value ? `<div class="card-value">${esc(a.value)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ===== Filter =====
+  function setFilter(type) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
+    renderList();
+  }
+
+  // ===== Search =====
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    searchClear.classList.toggle('show', searchInput.value.length > 0);
+    renderList();
+  });
+  function clearSearch() {
+    searchInput.value = '';
+    searchClear.classList.remove('show');
+    renderList();
+  }
+
+  // ===== Modal =====
+  function openModal(id) {
+    editingId = id || null;
+    tempMainPhoto = null;
+    tempAttachments = [];
+
+    document.getElementById('nameInput').value = '';
+    document.getElementById('authorInput').value = '';
+    document.getElementById('typeSelect').value = 'cuadro';
+    document.getElementById('valueInput').value = '';
+    document.getElementById('descInput').value = '';
+    resetMainPhotoUI();
+    resetAttachmentsUI();
+
+    if (id) {
+      document.getElementById('modalTitle').textContent = 'Editar Obra';
+      document.getElementById('saveBtn').textContent = 'Actualizar Obra';
+      document.getElementById('deleteBtn').style.display = 'block';
+      dbGet(id).then(art => {
+        if (!art) return;
+        document.getElementById('nameInput').value = art.name || '';
+        document.getElementById('authorInput').value = art.author || '';
+        document.getElementById('typeSelect').value = art.type || 'cuadro';
+        document.getElementById('valueInput').value = art.value || '';
+        document.getElementById('descInput').value = art.description || '';
+        if (art.mainPhoto) { tempMainPhoto = art.mainPhoto; showMainPhotoPreview(art.mainPhoto); }
+        if (art.attachments && art.attachments.length) { tempAttachments = [...art.attachments]; renderAttachmentThumbs(); }
+      });
+    } else {
+      document.getElementById('modalTitle').textContent = 'Nueva Obra';
+      document.getElementById('saveBtn').textContent = 'Guardar Obra';
+      document.getElementById('deleteBtn').style.display = 'none';
+    }
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    history.pushState({ modal: true }, '');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    editingId = null;
+  }
+
+  // ===== Photo =====
+  async function handleMainPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    tempMainPhoto = await readFileAsDataURL(file);
+    showMainPhotoPreview(tempMainPhoto);
+    e.target.value = '';
+  }
+
+  function showMainPhotoPreview(src) {
+    document.getElementById('mainPhotoUpload').innerHTML = `<img src="${src}"><button class="remove-photo" onclick="event.stopPropagation(); removeMainPhoto()">&times;</button>`;
+  }
+
+  function removeMainPhoto() { tempMainPhoto = null; resetMainPhotoUI(); }
+
+  function resetMainPhotoUI() {
+    document.getElementById('mainPhotoUpload').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Toca para agregar foto</span>`;
+  }
+
+  async function handleAttachments(e) {
+    for (const f of Array.from(e.target.files)) {
+      tempAttachments.push(await readFileAsDataURL(f));
+    }
+    renderAttachmentThumbs();
+    e.target.value = '';
+  }
+
+  function renderAttachmentThumbs() {
+    document.getElementById('attachmentsGrid').innerHTML = tempAttachments.map((src, i) => `
+      <div class="attachment-thumb">
+        <img src="${src}">
+        <button class="remove-att" onclick="removeAttachment(${i})">&times;</button>
+      </div>
+    `).join('') + `<div class="add-attachment" onclick="document.getElementById('attachInput').click()">+</div>`;
+  }
+
+  function removeAttachment(idx) { tempAttachments.splice(idx, 1); renderAttachmentThumbs(); }
+
+  function resetAttachmentsUI() {
+    document.getElementById('attachmentsGrid').innerHTML = `<div class="add-attachment" onclick="document.getElementById('attachInput').click()">+</div>`;
+  }
+
+  // ===== Save =====
+  async function saveArt() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (!name) { showToast('Escribe un nombre para la obra'); document.getElementById('nameInput').focus(); return; }
+
+    const valueStr = document.getElementById('valueInput').value.trim();
+    const numValue = parseFloat(valueStr.replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+    const existing = editingId ? await dbGet(editingId) : null;
+
+    const art = {
+      id: editingId || Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      name,
+      author: document.getElementById('authorInput').value.trim(),
+      type: document.getElementById('typeSelect').value,
+      value: valueStr,
+      numValue,
+      description: document.getElementById('descInput').value.trim(),
+      mainPhoto: tempMainPhoto,
+      attachments: [...tempAttachments],
+      created: existing ? existing.created : Date.now(),
+      updated: Date.now()
+    };
+
+    await dbPut(art);
+    await loadData();
+    closeModal();
+    showToast(editingId ? 'Obra actualizada' : 'Obra guardada');
+
+    if (currentDetailId === editingId) openDetail(editingId);
+  }
+
+  // ===== Delete =====
+  function confirmDelete() {
+    closeModal();
+    document.getElementById('confirmOverlay').classList.add('active');
+  }
+
+  function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('active'); }
+
+  async function deleteArt() {
+    if (editingId) {
+      await dbDelete(editingId);
+      await loadData();
+      closeConfirm();
+      closeDetail();
+      showToast('Obra eliminada');
+      editingId = null;
+    }
+  }
+
+  // ===== Detail =====
+  async function openDetail(id) {
+    currentDetailId = id;
+    const art = await dbGet(id);
+    if (!art) return;
+    window._currentArt = art;
+
+    const heroEl = document.getElementById('detailHero');
+    if (art.mainPhoto) {
+      heroEl.innerHTML = `<img class="detail-hero" src="${art.mainPhoto}" onclick="viewImageSrc(window._currentArt.mainPhoto)">`;
+    } else {
+      heroEl.innerHTML = `<div class="detail-hero-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`;
+    }
+
+    const typeLabels = { cuadro: 'Cuadro', escultura: 'Escultura', otro: 'Otro' };
+    const typeColors = { cuadro: 'rgba(253,121,168,0.15)', escultura: 'rgba(0,206,201,0.15)', otro: 'rgba(253,203,110,0.15)' };
+    const typeTextColors = { cuadro: 'var(--accent-painting)', escultura: 'var(--accent-sculpture)', otro: 'var(--accent-other)' };
+
+    let html = `
+      <span class="detail-type-badge" style="background:${typeColors[art.type]};color:${typeTextColors[art.type]}">${typeLabels[art.type]}</span>
+      <h1 class="detail-title">${esc(art.name)}</h1>
+      <p class="detail-author">${esc(art.author || 'Autor desconocido')}</p>
+      ${art.value ? `<div class="detail-value">${esc(art.value)}</div>` : ''}
+    `;
+
+    if (art.description) {
+      html += `<div class="detail-section-title">Informacion</div><p class="detail-description">${esc(art.description).replace(/\n/g, '<br>')}</p>`;
+    }
+
+    if (art.attachments && art.attachments.length) {
+      html += `<div class="detail-section-title">Fotografias adjuntas (${art.attachments.length})</div><div class="detail-attachments">`;
+      art.attachments.forEach((src, i) => {
+        html += `<div class="detail-att-thumb" onclick="viewAttachmentIdx(${i})"><img src="${src}" loading="lazy"></div>`;
+      });
+      html += '</div>';
+    }
+
+    const date = new Date(art.created);
+    html += `<div class="detail-section-title">Fecha de registro</div><p class="detail-description">${date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</p>`;
+
+    document.getElementById('detailContent').innerHTML = html;
+    document.getElementById('detailOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    history.pushState({ detail: true }, '');
+  }
+
+  function closeDetail() {
+    document.getElementById('detailOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    currentDetailId = null;
+  }
+
+  function editCurrentArt() {
+    if (currentDetailId) {
+      const id = currentDetailId;
+      closeDetail();
+      setTimeout(() => openModal(id), 200);
+    }
+  }
+
+  // ===== Image Viewer =====
+  function viewImageSrc(src) {
+    document.getElementById('viewerImg').src = src;
+    document.getElementById('imageViewer').classList.add('active');
+  }
+
+  function viewAttachmentIdx(idx) {
+    if (window._currentArt && window._currentArt.attachments[idx]) {
+      viewImageSrc(window._currentArt.attachments[idx]);
+    }
+  }
+
+  function closeImageViewer() {
+    document.getElementById('imageViewer').classList.remove('active');
+    document.getElementById('viewerImg').src = '';
+  }
+
+  // ===== Toast =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ===== Export / Import =====
+  async function exportData() {
+    const data = await dbGetAll();
+    if (!data.length) { showToast('No hay obras para exportar'); return; }
+
+    // Export without images (for smaller file) and with images
+    const exportObj = {
+      app: 'ArtCatalog',
+      version: 1,
+      exported: new Date().toISOString(),
+      count: data.length,
+      artworks: data
+    };
+
+    const blob = new Blob([JSON.stringify(exportObj)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `artcatalog-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`${data.length} obras exportadas`);
+  }
+
+  // ===== Back button support =====
+  window.addEventListener('popstate', (e) => {
+    if (document.getElementById('imageViewer').classList.contains('active')) {
+      closeImageViewer(); return;
+    }
+    if (document.getElementById('detailOverlay').classList.contains('active')) {
+      closeDetail(); return;
+    }
+    if (document.getElementById('modalOverlay').classList.contains('active')) {
+      closeModal(); return;
+    }
+  });
+
+  // Backdrop click
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  // ===== PWA Install =====
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner();
+  });
+
+  function showInstallBanner() {
+    const banner = document.getElementById('installBanner');
+    banner.classList.add('show');
+    document.getElementById('fab').classList.add('shifted');
+  }
+
+  function dismissInstall() {
+    document.getElementById('installBanner').classList.remove('show');
+    document.getElementById('fab').classList.remove('shifted');
+    deferredPrompt = null;
+  }
+
+  async function installApp() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const result = await deferredPrompt.userChoice;
+      if (result.outcome === 'accepted') {
+        showToast('App instalada correctamente');
+      }
+      deferredPrompt = null;
+      dismissInstall();
+    }
+  }
+
+  window.addEventListener('appinstalled', () => {
+    dismissInstall();
+    showToast('ArtCatalog instalado');
+  });
+
+  // iOS install detection
+  function isIos() {
+    return /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  }
+  function isInStandaloneMode() {
+    return window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  }
+
+  function showIosInstall() {
+    document.getElementById('iosInstallOverlay').classList.add('active');
+  }
+  function closeIosInstall() {
+    document.getElementById('iosInstallOverlay').classList.remove('active');
+    try { localStorage.setItem('artcatalog-ios-install-dismissed', '1'); } catch(e) {}
+  }
+
+  // ===== Service Worker Registration =====
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        console.log('SW registered:', reg.scope);
+
+        // Check for updates periodically
+        setInterval(() => reg.update(), 60 * 60 * 1000);
+      }).catch((err) => {
+        console.log('SW registration failed:', err);
+      });
+    });
+  }
+
+  // ===== Init =====
+  openDB().then(() => {
+    loadData();
+
+    // Show iOS install prompt (once)
+    if (isIos() && !isInStandaloneMode()) {
+      try {
+        if (!localStorage.getItem('artcatalog-ios-install-dismissed')) {
+          setTimeout(showIosInstall, 3000);
+        }
+      } catch(e) {
+        setTimeout(showIosInstall, 3000);
+      }
+    }
+  }).catch(err => {
+    console.error('DB Error:', err);
+    showToast('Error al abrir la base de datos');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+=====================================================
+  ArtCatalog - Guia de Instalacion en Android e iOS
+=====================================================
+
+Para instalar ArtCatalog en tu movil necesitas subir estos archivos
+a un servidor web con HTTPS. Hay dos formas faciles y gratuitas:
+
+
+--- OPCION 1: GITHUB PAGES (Recomendada, gratis) ---
+
+1. Crea una cuenta en https://github.com (si no tienes)
+
+2. Crea un repositorio nuevo:
+   - Ve a https://github.com/new
+   - Nombre: "artcatalog"
+   - Marca "Public"
+   - Clic en "Create repository"
+
+3. Sube todos los archivos de esta carpeta:
+   - En la pagina del repositorio, clic en "uploading an existing file"
+   - Arrastra toda la carpeta ArtCatalog-PWA
+   - Los archivos deben quedar en la raiz del repositorio:
+     index.html
+     manifest.json
+     sw.js
+     icons/ (carpeta con los iconos)
+   - Clic en "Commit changes"
+
+4. Activa GitHub Pages:
+   - Ve a Settings > Pages
+   - En "Source" selecciona "Deploy from a branch"
+   - Branch: main, carpeta: / (root)
+   - Clic en "Save"
+
+5. En 1-2 minutos tu app estara en:
+   https://TU-USUARIO.github.io/artcatalog/
+
+6. Abre esa URL en el navegador de tu movil
+
+
+--- OPCION 2: NETLIFY DROP (Muy facil, gratis) ---
+
+1. Ve a https://app.netlify.com/drop desde tu ordenador
+2. Arrastra la carpeta ArtCatalog-PWA completa
+3. En segundos tendras una URL como: https://random-name.netlify.app
+4. Abre esa URL en el navegador de tu movil
+
+
+--- INSTALAR EN ANDROID ---
+
+1. Abre la URL en Chrome
+2. Aparecera un banner "Instalar ArtCatalog" automaticamente
+3. Pulsa "Instalar"
+4. La app aparecera en tu pantalla de inicio como una app normal
+
+
+--- INSTALAR EN iOS (iPhone/iPad) ---
+
+1. Abre la URL en Safari (obligatorio, no funciona con Chrome en iOS)
+2. Pulsa el boton de Compartir (cuadrado con flecha hacia arriba)
+3. Desplazate y selecciona "Agregar a pantalla de inicio"
+4. Pulsa "Agregar"
+5. La app aparecera en tu pantalla de inicio
+
+
+--- NOTAS IMPORTANTES ---
+
+- Todos los datos se guardan localmente en tu dispositivo
+- No se envia ninguna informacion a ningun servidor
+- La app funciona sin conexion a internet una vez instalada
+- Puedes exportar tus datos con el boton "Exportar" (formato JSON)
+- Las fotos se comprimen automaticamente para optimizar el almacenamiento
+
+
+--- ARCHIVOS INCLUIDOS ---
+
+index.html        - La aplicacion principal
+manifest.json     - Configuracion PWA (nombre, iconos, colores)
+sw.js             - Service Worker (funcionalidad offline)
+icons/            - Iconos de la app en varios tamanos
+  icon-72.png
+  icon-96.png
+  icon-128.png
+  icon-144.png
+  icon-152.png
+  icon-192.png
+  icon-384.png
+  icon-512.png
+  apple-touch-icon.png
